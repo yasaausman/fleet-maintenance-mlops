@@ -206,8 +206,9 @@ Almost all of the per-row cost is HTTP and validation overhead, not the model. T
 | Unit (extra) | [`tests/test_fairness.py`](tests/test_fairness.py) | Subgroup metrics: the inspection threshold flags the requested share, recall / false-alarm / error rates on a hand-checked case, a group the model ranks worse is found, the vehicle-cluster bootstrap is deterministic |
 
 **CI runs:**
-- Red run: TODO, add the link after the first push.
-- Green run: TODO, add the link after the first push.
+- **Red run:** [run 48492787641](https://github.com/yasaausman/fleet-maintenance-mlops/actions/runs/48492787641), commit `db291d5`. The fairness tests were pushed before the code they test, so collection fails with `ModuleNotFoundError: No module named 'fleet.fairness'`.
+- **Green run:** [run 48492942451](https://github.com/yasaausman/fleet-maintenance-mlops/actions/runs/48492942451), commit `52838ac`. The next commit adds `fleet/fairness.py`, and all 63 tests pass on the real course data.
+- Earlier green run on the 59-test version: [run 48490154621](https://github.com/yasaausman/fleet-maintenance-mlops/actions/runs/48490154621).
 
 ## 7. Results and decisions
 

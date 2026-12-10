@@ -8,6 +8,7 @@ The data is **synthetic fleet data supplied by the course**. Nothing here is a f
 - **Threat model:** [docs/threat_model.md](docs/threat_model.md)
 - **Decision rules:** [rules.yaml](rules.yaml)
 - **Evidence:** [reports/](reports/)
+- **Report and presentation:** [presentation/report.md](presentation/report.md) ([PDF](presentation/report.pdf)) and [presentation/presentation.html](presentation/presentation.html), a single-file deck: open it in a browser, use the arrow keys, and press N for presenter notes
 
 ---
 

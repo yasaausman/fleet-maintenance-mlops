@@ -32,10 +32,12 @@ UNIT_CONVERSIONS = {
     "max_engine_temp_f": ("max_engine_temp_c", lambda f: ((f - 32) * 5 / 9).round(1)),
 }
 
-# Values the sensors write when they have no reading.
-SENTINELS = [-999.0, 255.0]
-SENTINEL_COLUMNS = ["max_engine_temp_c", "min_oil_pressure_kpa", "min_battery_v",
-                    "min_tire_pressure_kpa", "fuel_l_per_100km"]
+# Values the sensors write when they have no reading: -999 in any sensor column, and 255 (the
+# 8-bit maximum) in engine temperature only. 255 kPa is a normal oil pressure, so it must stay.
+SENTINELS = {"max_engine_temp_c": [-999.0, 255.0], "min_oil_pressure_kpa": [-999.0],
+             "min_battery_v": [-999.0], "min_tire_pressure_kpa": [-999.0],
+             "fuel_l_per_100km": [-999.0]}
+SENTINEL_COLUMNS = list(SENTINELS)
 
 # Physically possible ranges. A value outside is set to missing (the row is kept).
 BOUNDS = {
@@ -89,7 +91,7 @@ def raw_medians(df: pd.DataFrame) -> dict:
     for c in NUMERIC:
         if c in df:
             v = pd.to_numeric(df[c], errors="coerce")
-            v = v[~v.isin(SENTINELS)] if c in SENTINEL_COLUMNS else v
+            v = v[~v.isin(SENTINELS.get(c, []))]
             out[c] = None if v.dropna().empty else float(v.median())
     return out
 
@@ -120,9 +122,9 @@ def clean_telemetry(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         if c in df:
             df[c] = pd.to_numeric(df[c], errors="coerce")
     sent = 0
-    for c in SENTINEL_COLUMNS:
+    for c, codes in SENTINELS.items():
         if c in df:
-            m = df[c].isin(SENTINELS)
+            m = df[c].isin(codes)
             sent += int(m.sum())
             df.loc[m, c] = np.nan
     rep["sentinels_to_missing"] = sent

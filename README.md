@@ -71,6 +71,7 @@ curl -s -X POST localhost:8000/predict -H "x-api-key: $API_KEY" -H "content-type
 ```bash
 python scripts/time_serving.py --rows 500    # -> reports/serving_timing.json
 python scripts/explain.py                    # -> reports/explainability.json, reports/figures/
+python scripts/fairness_check.py             # -> reports/fairness.json, reports/figures/fairness_auc.png
 ```
 
 To look at the runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
@@ -85,11 +86,12 @@ To look at the runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 | 4. Validation and versioning | [`fleet/clean.py`](fleet/clean.py) and [`fleet/validate.py`](fleet/validate.py) raise `ValidationError` on a bad batch. `data/clean` is versioned with DVC, one commit per batch |
 | 5. Evaluation and promotion | [`fleet/evaluate.py`](fleet/evaluate.py) and [`rules.yaml`](rules.yaml): baseline, rolling-origin CV, paired vehicle-cluster bootstrap. Results are logged in MLflow |
 | 6. Serving | [`fleet/serve.py`](fleet/serve.py): FastAPI with an `x-api-key` header and a Pydantic schema. Timing: [`scripts/time_serving.py`](scripts/time_serving.py) |
-| 7. Tests and CI | [`tests/`](tests/) (59 tests) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Run links in section 6 |
+| 7. Tests and CI | [`tests/`](tests/) (63 tests) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Run links in section 6 |
 | 8. Orchestrated pipeline | [`fleet/pipeline.py`](fleet/pipeline.py): Prefect flows `fleet-bootstrap`, `fleet-monthly-batch` and `fleet-all` |
 | 9. Drift and decision | [`fleet/drift.py`](fleet/drift.py) plus the decision logic in `batch_flow` |
 | 10. Model card and threat model | [`docs/`](docs/) |
 | Extra (pair) | Explainability: [`scripts/explain.py`](scripts/explain.py), section 8 |
+| Second extra | Fairness check by subgroup: [`fleet/fairness.py`](fleet/fairness.py), [`scripts/fairness_check.py`](scripts/fairness_check.py), section 8.2 |
 
 ## 3. Data: what we found and what we did
 
@@ -193,7 +195,7 @@ Almost all of the per-row cost is HTTP and validation overhead, not the model. T
 
 ## 6. Tests and CI
 
-`pytest` runs 59 tests. CI downloads the real data, so the real-data tests run too.
+`pytest` runs 63 tests. CI downloads the real data, so the real-data tests run too.
 
 | Kind | Files | What they test |
 |---|---|---|
@@ -201,6 +203,7 @@ Almost all of the per-row cost is HTTP and validation overhead, not the model. T
 | Unit | [`tests/test_unit.py`](tests/test_unit.py) | Label window (day 0 no, day 1 yes, day 14 yes, day 15 no, planned no). Features use only the past. PSI. Alert and promotion rules. Retries |
 | Model | [`tests/test_model.py`](tests/test_model.py) | Learns a known signal, handles missing values and unseen categories, deterministic. On real data: AUC ≥ 0.70 and beats the naive rule |
 | API | [`tests/test_api.py`](tests/test_api.py) | Key required, bad input and personal data rejected, single and batch predictions |
+| Unit (extra) | [`tests/test_fairness.py`](tests/test_fairness.py) | Subgroup metrics: the inspection threshold flags the requested share, recall / false-alarm / error rates on a hand-checked case, a group the model ranks worse is found, the vehicle-cluster bootstrap is deterministic |
 
 **CI runs:**
 - Red run: TODO, add the link after the first push.
@@ -257,11 +260,13 @@ The December alert stays ACT because v2's reference window (January to early Nov
 - **Last-14-days blind spot.** The newest rows cannot be evaluated until 14 more days of repairs arrive, so a sudden drop in quality shows up 2 weeks late.
 - **Scores are rankings, not calibrated probabilities.** The base rate moved from about 12% to 21% in December.
 - **Wide intervals.** 200 vehicles is a small number of independent units. A gain under about 0.01 AUC cannot be told apart from noise.
-- **No per-depot or per-make error analysis.** The bias risks are listed in the model card but not measured.
+- **Thin subgroups.** Per-depot and per-make results are in section 8.2. Depots look even, but some makes have so few failures (Chevrolet: 3 failing vehicles) that their numbers cannot be trusted, and with one fleet-wide threshold the model almost never flags them.
 - **The API trusts its caller for features.** It does not compute the rolling 7-day features itself; the caller must send them.
 - **The API is not safe on a public network:** plain HTTP, a single shared key, no rate limiting.
 
-## 8. Extra: explainability (pair extra)
+## 8. Extras
+
+### 8.1 Explainability (pair extra)
 
 [`scripts/explain.py`](scripts/explain.py) computes permutation importance for champion v2 on the December holdout (2025-12-04 to 12-17, rows it never trained on): how much AUC drops when one column is shuffled, 20 repeats. Direction comes from the logistic-regression coefficients. Outputs: [`reports/explainability.json`](reports/explainability.json) and the chart below.
 
@@ -281,12 +286,54 @@ The December alert stays ACT because v2's reference window (January to early Nov
 | Fault codes, 7 days | 0.001 | more → more risk | Smaller than expected: the naive fault-code rule alone gets AUC 0.67, but the other sensors carry most of the same signal |
 | Depot | 0.006 | | Low |
 
+### 8.2 Fairness check by subgroup (second extra)
+
+[`scripts/fairness_check.py`](scripts/fairness_check.py) scores every labeled vehicle-day that champion v2 never trained on: 2025-11-03 to 2025-12-17, 6,369 rows from 200 vehicles. It then applies the planner's real decision, **one fleet-wide threshold** that sends the top 15% of scores to inspection. For each group it reports:
+- AUC, with a 95% CI from resampling whole vehicles (as in the promotion rule)
+- **recall**: the share of vehicle-days that do fail within 14 days that get inspected
+- **false-alarm rate**: the share of healthy vehicle-days that get inspected anyway
+- **error rate**: missed failures plus needless inspections, over all rows
+
+Outputs: [`reports/fairness.json`](reports/fairness.json) and the chart below. The logic is in [`fleet/fairness.py`](fleet/fairness.py), with tests in [`tests/test_fairness.py`](tests/test_fairness.py).
+
+![AUC by depot and make](reports/figures/fairness_auc.png)
+
+**Depot** is the column we care about most. Drivers mostly work out of one depot, so a depot gap is the closest this data comes to a gap between groups of people.
+
+| Depot | Vehicles | Failure rate | AUC [95% CI] | Recall | False alarms | Error rate |
+|---|---|---|---|---|---|---|
+| east | 49 | 22.5% | 0.789 [0.717, 0.870] | 45.1% | 7.4% | 18.1% |
+| north | 49 | 20.1% | 0.861 [0.817, 0.909] | 49.2% | 6.5% | 15.4% |
+| south | 50 | 19.1% | 0.815 [0.742, 0.883] | 48.8% | 7.4% | 15.8% |
+| west | 52 | 15.3% | 0.858 [0.814, 0.900] | 45.5% | 8.1% | 15.2% |
+| **fleet** | 200 | 19.1% | **0.828** | **47.2%** | **7.4%** | **16.1%** |
+
+**Make** (equipment, not people, but it decides which vans get looked at):
+
+| Make | Vehicles (with a failure) | Failure rate | AUC [95% CI] | Recall | False alarms |
+|---|---|---|---|---|---|
+| chevrolet | 13 (3) | 6.5% | 0.587 [0.166, 0.982] | **3.6%** | 0.7% |
+| ford | 44 (22) | 14.0% | 0.805 [0.713, 0.883] | 38.6% | 6.3% |
+| freightliner | 28 (23) | 27.5% | 0.839 [0.791, 0.890] | 55.1% | 10.1% |
+| hino | 19 (14) | 23.7% | 0.842 [0.729, 0.933] | 63.8% | **16.4%** |
+| isuzu | 24 (19) | 23.5% | 0.841 [0.798, 0.894] | 50.6% | 11.8% |
+| mercedes | 24 (13) | 17.5% | 0.860 [0.793, 0.922] | 41.5% | 5.8% |
+| ram | 33 (26) | 23.7% | 0.779 [0.702, 0.860] | 41.3% | 4.9% |
+| toyota | 15 (6) | 10.8% | 0.849 [0.681, 0.993] | 54.7% | 4.6% |
+
+**What the gaps mean:**
+- **Depots: no gap worth acting on.** Recall is within 2 points of the fleet in every depot, and false alarms within 1 point. East ranks a little worse (AUC 0.79), but its interval overlaps every other depot's.
+- **Makes: the model has learned which makes break more, and the threshold follows it.** Hino vans are inspected needlessly more than twice as often as the fleet average (16% vs 7%). Chevrolets are almost never flagged (0.9% of their rows), so the few Chevrolet failures were nearly all missed: recall 4% against 47%.
+- **The Chevrolet number is too thin to trust.** Only 3 Chevrolet vans failed in this window, and the AUC interval runs from 0.17 to 0.98. It is a warning, not a measurement.
+- **What we did not do:** change the model or set per-group thresholds. Our rules in `rules.yaml` say nothing about fairness, and adding a rule after seeing the result would be the kind of after-the-fact decision the rules exist to prevent.
+- **What we recommend instead:** planners should not read a low score on a low-risk make as "safe", and per-make recall should be rerun each month until there are enough failures to measure it.
+
 ## 9. Team
 
 **My part:** each partner writes 2 to 3 sentences: which parts of the pipeline they built, which files, and one thing they learned from the other person's half.
 
 - **Yasaa Usman Ahmad Khan:** TODO.
-- **[Partner name]:** TODO.
+- **Blas Moreno Laguna:** I built the fairness check by subgroup ([`fleet/fairness.py`](fleet/fairness.py), [`scripts/fairness_check.py`](scripts/fairness_check.py), [`tests/test_fairness.py`](tests/test_fairness.py), section 8.2), ran the fresh-clone test, produced the red and green CI runs, and made the presentation. From Yasaa's half I learned why the confidence intervals resample whole vehicles instead of rows: rows from one van are not independent, so row-level intervals would look far more certain than they are. I reused the same bootstrap for the per-group AUCs.
 
 **AI disclosure:** each person writes their own paragraph.
 

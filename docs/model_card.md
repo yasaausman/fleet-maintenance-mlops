@@ -55,7 +55,10 @@ Rows in the last 14 days of the newest data have no label yet and are not used f
 - `depot`, `vehicle_type`, `make` and vehicle age are inputs. Depots or makes with fewer vehicles get less accurate scores, and could be inspected more or less often than they should be.
 - The model could also act as a proxy for the drivers who usually work at a depot.
 - What we checked: permutation importance ([`reports/explainability.json`](../reports/explainability.json)) shows that depot matters little (AUC drop 0.006) next to oil pressure (0.053).
-- What we did not do: a per-depot error analysis.
+- Per-group check ([`reports/fairness.json`](../reports/fairness.json), README section 8.2), on 6,369 vehicle-days v2 never trained on, with one fleet-wide threshold (top 15% inspected):
+  - **Depot (the proxy for groups of drivers):** AUC 0.79 to 0.86 with overlapping intervals. Recall is within 2 points of the fleet's 47%, and false alarms within 1 point of 7%. No gap worth acting on.
+  - **Make:** Hino vans get more than twice the fleet's false alarms (16%). Chevrolets are almost never flagged, so the few Chevrolet failures were missed (recall 4%). Only 3 Chevrolet vans failed, so this is a warning, not a measurement.
+- What we did not do: change the model or set per-group thresholds, because no fairness rule was written before the check. Per-make recall should be rerun monthly.
 
 **Threat model.** See [threat_model.md](threat_model.md). In short:
 - bad input: validated and rejected

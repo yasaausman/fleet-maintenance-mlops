@@ -1,0 +1,196 @@
+{
+  "champion_version": 2,
+  "holdout_rows": 1914,
+  "holdout": [
+    "2025-12-04",
+    "2025-12-17"
+  ],
+  "importance": [
+    {
+      "feature": "min_oil_pressure_kpa_7d",
+      "auc_drop_mean": 0.0533,
+      "auc_drop_std": 0.0071,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "vehicle_age_years",
+      "auc_drop_mean": 0.0164,
+      "auc_drop_std": 0.0022,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "fuel_l_per_100km",
+      "auc_drop_mean": 0.0143,
+      "auc_drop_std": 0.004,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "ambient_temp_c",
+      "auc_drop_mean": 0.0143,
+      "auc_drop_std": 0.0019,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "max_engine_temp_c_7d",
+      "auc_drop_mean": 0.0099,
+      "auc_drop_std": 0.0031,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "min_battery_v_7d",
+      "auc_drop_mean": 0.0087,
+      "auc_drop_std": 0.0028,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "vehicle_type",
+      "auc_drop_mean": 0.0075,
+      "auc_drop_std": 0.0018,
+      "coef_sign": null
+    },
+    {
+      "feature": "depot",
+      "auc_drop_mean": 0.0062,
+      "auc_drop_std": 0.0008,
+      "coef_sign": null
+    },
+    {
+      "feature": "km_today_7d",
+      "auc_drop_mean": 0.0062,
+      "auc_drop_std": 0.0018,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "fuel_type",
+      "auc_drop_mean": 0.0056,
+      "auc_drop_std": 0.0016,
+      "coef_sign": null
+    },
+    {
+      "feature": "max_engine_temp_c",
+      "auc_drop_mean": 0.0041,
+      "auc_drop_std": 0.0017,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "min_oil_pressure_kpa",
+      "auc_drop_mean": 0.0039,
+      "auc_drop_std": 0.001,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "harsh_brake_count_7d",
+      "auc_drop_mean": 0.0037,
+      "auc_drop_std": 0.001,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "make",
+      "auc_drop_mean": 0.0022,
+      "auc_drop_std": 0.0016,
+      "coef_sign": null
+    },
+    {
+      "feature": "min_battery_v",
+      "auc_drop_mean": 0.0017,
+      "auc_drop_std": 0.0008,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "engine_hours_today",
+      "auc_drop_mean": 0.0015,
+      "auc_drop_std": 0.001,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "km_today",
+      "auc_drop_mean": 0.0009,
+      "auc_drop_std": 0.001,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "min_tire_pressure_kpa_7d",
+      "auc_drop_mean": 0.0007,
+      "auc_drop_std": 0.0002,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "active_fault_codes_7d",
+      "auc_drop_mean": 0.0006,
+      "auc_drop_std": 0.0008,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "unplanned_prior_90d",
+      "auc_drop_mean": 0.0003,
+      "auc_drop_std": 0.0008,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "avg_speed_kmh",
+      "auc_drop_mean": 0.0002,
+      "auc_drop_std": 0.0004,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "active_fault_codes",
+      "auc_drop_mean": 0.0002,
+      "auc_drop_std": 0.0004,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "cargo_load_pct",
+      "auc_drop_mean": 0.0001,
+      "auc_drop_std": 0.0001,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "harsh_brake_count",
+      "auc_drop_mean": 0.0001,
+      "auc_drop_std": 0.0001,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "harsh_accel_count",
+      "auc_drop_mean": 0.0001,
+      "auc_drop_std": 0.0007,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "idle_min",
+      "auc_drop_mean": -0.0,
+      "auc_drop_std": 0.0001,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "odometer_km",
+      "auc_drop_mean": -0.0002,
+      "auc_drop_std": 0.0008,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "days_since_unplanned",
+      "auc_drop_mean": -0.0004,
+      "auc_drop_std": 0.0005,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "min_tire_pressure_kpa",
+      "auc_drop_mean": -0.0007,
+      "auc_drop_std": 0.0004,
+      "coef_sign": "+"
+    },
+    {
+      "feature": "days_since_service",
+      "auc_drop_mean": -0.0008,
+      "auc_drop_std": 0.0013,
+      "coef_sign": "-"
+    },
+    {
+      "feature": "km_since_service",
+      "auc_drop_mean": -0.0009,
+      "auc_drop_std": 0.0008,
+      "coef_sign": "-"
+    }
+  ]
+}

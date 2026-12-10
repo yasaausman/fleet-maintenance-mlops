@@ -1,14 +1,14 @@
 {
   "rows": 500,
   "data": "dataset_upto_2025-12.parquet",
-  "in_process_batch_ms_median": 1.36,
-  "api_one_call_per_row_total_ms": 996.91,
-  "api_one_call_per_row_median_ms": 1.93,
-  "api_one_call_per_row_p95_ms": 2.22,
-  "api_batch_call_ms_median": 12.65,
+  "in_process_batch_ms_median": 2.31,
+  "api_one_call_per_row_total_ms": 1001.59,
+  "api_one_call_per_row_median_ms": 1.94,
+  "api_one_call_per_row_p95_ms": 2.27,
+  "api_batch_call_ms_median": 12.73,
   "rows_per_second": {
-    "in_process_batch": 367276,
-    "api_per_row": 502,
-    "api_batch": 39518
+    "in_process_batch": 216560,
+    "api_per_row": 499,
+    "api_batch": 39279
   }
 }

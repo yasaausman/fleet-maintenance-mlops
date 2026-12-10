@@ -1,0 +1,6 @@
+outs:
+- md5: 9619f374796f1223214c4e29cd334d15.dir
+  size: 1190080
+  nfiles: 18
+  hash: md5
+  path: clean

@@ -1,0 +1,62 @@
+{
+  "step": "bootstrap",
+  "mlflow_run_id": "3a2a480890a34239a526c9ebd4ca4e68",
+  "chosen": "logreg",
+  "selection": {
+    "mean_gain": -0.0342,
+    "wins": 0,
+    "folds": 4
+  },
+  "cv": [
+    {
+      "test_month": "2025-03",
+      "train_rows": 6487,
+      "test_rows": 4259,
+      "test_positive_rate": 0.1042,
+      "fault_rule_auc": 0.6576,
+      "logreg_auc": 0.8036,
+      "logreg_ap": 0.3701,
+      "hgb_auc": 0.7458,
+      "hgb_ap": 0.3367
+    },
+    {
+      "test_month": "2025-04",
+      "train_rows": 10731,
+      "test_rows": 4296,
+      "test_positive_rate": 0.1164,
+      "fault_rule_auc": 0.6459,
+      "logreg_auc": 0.7374,
+      "logreg_ap": 0.344,
+      "hgb_auc": 0.7167,
+      "hgb_ap": 0.2832
+    },
+    {
+      "test_month": "2025-05",
+      "train_rows": 15070,
+      "test_rows": 4320,
+      "test_positive_rate": 0.1322,
+      "fault_rule_auc": 0.6676,
+      "logreg_auc": 0.7631,
+      "logreg_ap": 0.3748,
+      "hgb_auc": 0.736,
+      "hgb_ap": 0.3314
+    },
+    {
+      "test_month": "2025-06",
+      "train_rows": 19420,
+      "test_rows": 2206,
+      "test_positive_rate": 0.0743,
+      "fault_rule_auc": 0.6944,
+      "logreg_auc": 0.8402,
+      "logreg_ap": 0.3826,
+      "hgb_auc": 0.8089,
+      "hgb_ap": 0.3039
+    }
+  ],
+  "champion_version": "1",
+  "registration_auc": 0.7861,
+  "train_window": [
+    "2025-01-01",
+    "2025-06-16"
+  ]
+}

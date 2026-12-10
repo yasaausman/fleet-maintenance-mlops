@@ -12,7 +12,11 @@ def setup_logging(level=logging.INFO):
         return root
     root.setLevel(level)
     fmt = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
-    for h in (logging.FileHandler(LOGS / "pipeline.log"), logging.StreamHandler()):
-        h.setFormatter(fmt)
-        root.addHandler(h)
+    h = logging.FileHandler(LOGS / "pipeline.log")
+    h.setFormatter(fmt)
+    root.addHandler(h)
+    if not any(isinstance(x, logging.StreamHandler) for x in logging.getLogger().handlers):
+        console = logging.StreamHandler()  # Prefect already prints to the console when it runs
+        console.setFormatter(fmt)
+        root.addHandler(console)
     return root

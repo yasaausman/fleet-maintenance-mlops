@@ -60,6 +60,7 @@ def build_features(tele: pd.DataFrame, vehicles: pd.DataFrame, repairs: pd.DataF
                     on="vehicle_id", how="left")
     out["vehicle_age_years"] = out["date"].dt.year - out.pop("model_year")
     out = out.join(_prior_repairs(out[KEY], repairs))
+    out[NUMERIC_FEATURES] = out[NUMERIC_FEATURES].astype("float64")  # missing values stay legal
     return out[KEY + FEATURES]
 
 

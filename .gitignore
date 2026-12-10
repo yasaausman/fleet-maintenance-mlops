@@ -1,5 +1,7 @@
 # Data is synthetic course data: not committed. Get it with scripts/get_data.py (see README).
-/data/
+/data/raw/
+/data/processed/
+# data/clean is tracked by DVC (data/clean.dvc); DVC adds its own ignore entry.
 # Local experiment tracking and run outputs
 mlflow.db
 mlruns/

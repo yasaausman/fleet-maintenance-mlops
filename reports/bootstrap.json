@@ -1,9 +1,9 @@
 {
   "step": "bootstrap",
-  "mlflow_run_id": "3a2a480890a34239a526c9ebd4ca4e68",
+  "mlflow_run_id": "8f67751ba64e46e783feba13d6f1d06e",
   "chosen": "logreg",
   "selection": {
-    "mean_gain": -0.0342,
+    "mean_gain": -0.034,
     "wins": 0,
     "folds": 4
   },
@@ -14,10 +14,10 @@
       "test_rows": 4259,
       "test_positive_rate": 0.1042,
       "fault_rule_auc": 0.6576,
-      "logreg_auc": 0.8036,
-      "logreg_ap": 0.3701,
-      "hgb_auc": 0.7458,
-      "hgb_ap": 0.3367
+      "logreg_auc": 0.8037,
+      "logreg_ap": 0.3695,
+      "hgb_auc": 0.7516,
+      "hgb_ap": 0.3414
     },
     {
       "test_month": "2025-04",
@@ -25,10 +25,10 @@
       "test_rows": 4296,
       "test_positive_rate": 0.1164,
       "fault_rule_auc": 0.6459,
-      "logreg_auc": 0.7374,
-      "logreg_ap": 0.344,
-      "hgb_auc": 0.7167,
-      "hgb_ap": 0.2832
+      "logreg_auc": 0.7377,
+      "logreg_ap": 0.3451,
+      "hgb_auc": 0.7051,
+      "hgb_ap": 0.2708
     },
     {
       "test_month": "2025-05",
@@ -36,10 +36,10 @@
       "test_rows": 4320,
       "test_positive_rate": 0.1322,
       "fault_rule_auc": 0.6676,
-      "logreg_auc": 0.7631,
-      "logreg_ap": 0.3748,
-      "hgb_auc": 0.736,
-      "hgb_ap": 0.3314
+      "logreg_auc": 0.7625,
+      "logreg_ap": 0.3755,
+      "hgb_auc": 0.7402,
+      "hgb_ap": 0.3281
     },
     {
       "test_month": "2025-06",
@@ -47,10 +47,10 @@
       "test_rows": 2206,
       "test_positive_rate": 0.0743,
       "fault_rule_auc": 0.6944,
-      "logreg_auc": 0.8402,
-      "logreg_ap": 0.3826,
-      "hgb_auc": 0.8089,
-      "hgb_ap": 0.3039
+      "logreg_auc": 0.8404,
+      "logreg_ap": 0.3868,
+      "hgb_auc": 0.8116,
+      "hgb_ap": 0.3078
     }
   ],
   "champion_version": "1",

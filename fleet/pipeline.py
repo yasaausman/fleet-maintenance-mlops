@@ -101,7 +101,7 @@ def batch_flow(month: str):
     try:
         ingest_and_validate(month)
     except ValidationError as e:
-        _write(f"batches/{month}.json", {"month": month, "decision": rules["decision"]["validation_failed"],
+        _write(f"batches/{month}_validation_failed.json", {"month": month, "decision": rules["decision"]["validation_failed"],
                                          "validation_errors": str(e)})
         raise
     version_clean_data(f"batch {month}")

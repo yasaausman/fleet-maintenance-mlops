@@ -25,6 +25,13 @@ NUMERIC = [c for c in TELEMETRY_COLUMNS
 # Known renames seen in the feed: new name -> our name. Extend when a batch brings a new one.
 COLUMN_ALIASES: dict[str, str] = {}
 
+# Columns that arrive in another unit: incoming name -> (our name, converter). The October batch
+# sends engine temperature in Fahrenheit as max_engine_temp_f (its -999/255 codes were converted
+# too; rounding to 0.1 brings them back to exactly -999/255, so the sentinel rule still works).
+UNIT_CONVERSIONS = {
+    "max_engine_temp_f": ("max_engine_temp_c", lambda f: ((f - 32) * 5 / 9).round(1)),
+}
+
 # Values the sensors write when they have no reading.
 SENTINELS = [-999.0, 255.0]
 SENTINEL_COLUMNS = ["max_engine_temp_c", "min_oil_pressure_kpa", "min_battery_v",
@@ -45,10 +52,16 @@ DATE_FORMATS = ["%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%Y/%m/%d"]
 _ID = re.compile(r"^\s*[Vv]\s*[-_ ]?\s*0*(\d{1,4})\s*$")
 
 
-def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
+def normalize_columns(df: pd.DataFrame, report: dict | None = None) -> pd.DataFrame:
     df = df.copy()
     df.columns = [re.sub(r"\s+", "_", c.strip().lower()) for c in df.columns]
-    return df.rename(columns={k: v for k, v in COLUMN_ALIASES.items() if k in df.columns})
+    df = df.rename(columns={k: v for k, v in COLUMN_ALIASES.items() if k in df.columns})
+    for src, (dst, convert) in UNIT_CONVERSIONS.items():
+        if src in df and dst not in df:
+            df[dst] = convert(pd.to_numeric(df.pop(src), errors="coerce")).astype("string")
+            if report is not None:
+                report.setdefault("unit_conversions", []).append(f"{src} -> {dst}")
+    return df
 
 
 def normalize_vehicle_id(s: pd.Series) -> pd.Series:
@@ -83,7 +96,7 @@ def raw_medians(df: pd.DataFrame) -> dict:
 
 def clean_telemetry(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     rep: dict = {"rows_in": int(len(raw))}
-    df = normalize_columns(raw)
+    df = normalize_columns(raw, rep)
     rep["missing_columns"] = [c for c in TELEMETRY_COLUMNS if c not in df]
     rep["extra_columns"] = [c for c in df.columns if c not in TELEMETRY_COLUMNS]
     if rep["extra_columns"]:

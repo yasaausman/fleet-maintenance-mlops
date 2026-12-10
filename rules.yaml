@@ -1,0 +1,49 @@
+# Decision rules, written BEFORE any model comparison and BEFORE the October/November batches
+# were opened (see this file's first commit date). The pipeline reads these values; changing them
+# later must be a separate, explained commit.
+
+model_selection:            # one-off, on January-June history
+  candidates: [logreg, hgb] # logreg = simple baseline, hgb = HistGradientBoosting
+  folds: [2025-03, 2025-04, 2025-05, 2025-06]   # rolling origin: train on everything before
+  gap_days: 14              # train rows end 14 days before the test month, so no label sees it
+  metric: roc_auc
+  choose_hgb_if:            # otherwise the simpler logreg is the champion
+    mean_gain_at_least: 0.01
+    wins_at_least: 3        # folds out of 4
+  minimum_auc: 0.55         # no model is registered if the chosen one is below this
+
+alert:                      # data drift, per batch
+  reference: champion training window
+  window: 1 week            # PSI per week of the new batch (weeks with < 200 rows are skipped)
+  psi_warn: 0.10
+  psi_act: 0.25
+  windows: 2                # the last 2 weekly windows must both be at or above the threshold
+  monitored_features:       # ambient_temp_c and odometer_km are left out: they move every month
+    - km_today              # by nature (season, mileage). Engine temperature is monitored
+    - engine_hours_today    # after removing the ambient-temperature effect (fitted on the
+    - idle_min              # reference), because raw temperature follows the weather.
+    - avg_speed_kmh
+    - harsh_brake_count
+    - harsh_accel_count
+    - engine_temp_excess_c
+    - min_oil_pressure_kpa
+    - min_battery_v
+    - min_tire_pressure_kpa
+    - fuel_l_per_100km
+    - active_fault_codes
+    - cargo_load_pct
+  performance_act_if:       # once labels arrive
+    auc_drop_at_least: 0.05 # champion AUC on the newest labeled 14 days vs its AUC at registration
+
+decision:                   # what each outcome means for a batch
+  validation_failed: fix the data   # pipeline stops; nothing is trained or promoted
+  ok_or_warn: wait                  # keep the champion (WARN is written up for a human to look at)
+  act: retrain                      # train a candidate and apply the promotion rule
+
+promotion:
+  holdout: newest 14 labeled days   # neither model has trained on these rows
+  candidate_trained_on: all labeled rows before the holdout
+  metric: roc_auc
+  comparison: paired               # both models score the same holdout rows
+  bootstrap: {resamples: 1000, cluster: vehicle_id, seed: 42}
+  promote_if: ci95_low > 0         # 95% CI of (candidate AUC - champion AUC) is entirely above 0

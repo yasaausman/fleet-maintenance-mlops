@@ -1,0 +1,13 @@
+# Data is synthetic course data: not committed. Get it with scripts/get_data.py (see README).
+/data/
+# Local experiment tracking and run outputs
+mlflow.db
+mlruns/
+mlartifacts/
+logs/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.DS_Store

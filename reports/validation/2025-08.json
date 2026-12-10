@@ -1,0 +1,67 @@
+{
+  "month": "2025-08",
+  "passed": true,
+  "errors": [],
+  "telemetry": {
+    "rows_in": 4244,
+    "missing_columns": [],
+    "extra_columns": [],
+    "raw_medians": {
+      "odometer_km": 181942.75,
+      "km_today": 88.9,
+      "engine_hours_today": 2.94,
+      "idle_min": 38.0,
+      "avg_speed_kmh": 37.0,
+      "harsh_brake_count": 2.0,
+      "harsh_accel_count": 1.0,
+      "max_engine_temp_c": 98.7,
+      "min_oil_pressure_kpa": 257.0,
+      "min_battery_v": 12.27,
+      "min_tire_pressure_kpa": 228.0,
+      "fuel_l_per_100km": 13.1,
+      "active_fault_codes": 0.0,
+      "cargo_load_pct": 39.0,
+      "ambient_temp_c": 23.7,
+      "last_service_odometer_km": 173207.7
+    },
+    "vehicle_id_rewritten": 51,
+    "vehicle_id_unparseable_dropped": 0,
+    "date_unparseable_dropped": 0,
+    "sentinels_to_missing": 144,
+    "out_of_range_to_missing": {
+      "km_today": 12,
+      "min_oil_pressure_kpa": 13,
+      "odometer_below_last_service": 1
+    },
+    "exact_duplicates_dropped": 33,
+    "key_conflicts_dropped": 0,
+    "rows_out": 4211,
+    "missing_share": {
+      "odometer_km": 0.0002,
+      "km_today": 0.0024,
+      "engine_hours_today": 0.0,
+      "idle_min": 0.0,
+      "avg_speed_kmh": 0.0,
+      "harsh_brake_count": 0.0,
+      "harsh_accel_count": 0.0,
+      "max_engine_temp_c": 0.0242,
+      "min_oil_pressure_kpa": 0.0477,
+      "min_battery_v": 0.0309,
+      "min_tire_pressure_kpa": 0.0245,
+      "fuel_l_per_100km": 0.0349,
+      "active_fault_codes": 0.0,
+      "cargo_load_pct": 0.0,
+      "ambient_temp_c": 0.0,
+      "last_service_odometer_km": 0.0
+    },
+    "earlier_month_rows_dropped": 0
+  },
+  "repairs": {
+    "rows_in": 88,
+    "missing_columns": [],
+    "unusable_dropped": 0,
+    "duplicates_dropped": 0,
+    "rows_out": 88,
+    "unplanned": 47
+  }
+}
